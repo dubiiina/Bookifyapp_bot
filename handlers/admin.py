@@ -30,6 +30,7 @@ from keyboards.inline import admin_main_kb
 from states.admin import AdminStates
 from utils.date_parse import parse_date_input, parse_time_input
 from utils.reminders import cancel_reminder_job
+from utils.notify import notify_admin_booking_cancelled
 
 router = Router(name="admin")
 
@@ -669,6 +670,16 @@ async def admin_cancel_book_do(
         return
     cancel_reminder_job(scheduler, bid)
     await db.cancel_booking_by_id(bid)
+    # уведомление админу (самому себе) — чтобы в личку пришло подтверждение и детали
+    await notify_admin_booking_cancelled(
+        cq.bot,
+        date_str=b.slot_date,
+        time_str=b.slot_time,
+        user_id=b.user_id,
+        name=b.client_name,
+        phone=b.phone,
+        cancelled_by_admin=True,
+    )
     await state.set_state(AdminStates.menu)
     await cq.message.answer(  # type: ignore[union-attr]
         f"✅ Запись #{bid} отменена. Слот освобождён.",

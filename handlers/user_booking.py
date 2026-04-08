@@ -23,10 +23,12 @@ from keyboards import (
 )
 from keyboards.callback_data import BookingAction, CalDate, SubCheck, TimeSlot
 from states.booking import BookingStates
-from utils.notify import notify_admin_new_booking
+from utils.notify import (
+    notify_admin_booking_cancelled,
+    notify_admin_new_booking,
+)
 from utils.reminders import cancel_reminder_job, schedule_booking_reminder
 from utils.subscription import is_user_subscribed
-
 router = Router(name="user_booking")
 
 
@@ -345,6 +347,7 @@ async def user_cancel_booking_cb(
     cq: CallbackQuery,
     db: Database,
     scheduler: AsyncIOScheduler,
+    bot: Bot,
 ) -> None:
     """Отмена активной записи пользователя."""
     uid = cq.from_user.id if cq.from_user else 0
@@ -357,6 +360,15 @@ async def user_cancel_booking_cb(
     if not ok:
         await cq.answer("Не удалось отменить", show_alert=True)
         return
+    await notify_admin_booking_cancelled(
+        bot,
+        date_str=b.slot_date,
+        time_str=b.slot_time,
+        user_id=b.user_id,
+        name=b.client_name,
+        phone=b.phone,
+        cancelled_by_admin=False,
+    )
     try:
         await cq.message.edit_reply_markup(reply_markup=None)  # type: ignore[union-attr]
     except Exception:

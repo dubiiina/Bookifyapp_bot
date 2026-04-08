@@ -29,5 +29,28 @@ async def notify_admin_new_booking(
     await bot.send_message(ADMIN_ID, text, parse_mode=ParseMode.HTML)
 
 
+async def notify_admin_booking_cancelled(
+    bot: Bot,
+    *,
+    date_str: str,
+    time_str: str,
+    user_id: int,
+    name: str | None = None,
+    phone: str | None = None,
+    cancelled_by_admin: bool = False,
+) -> None:
+    who = "администратор" if cancelled_by_admin else "клиент"
+    lines = [
+        "<b>Отмена записи</b>",
+        f"📅 <b>{escape(date_str)}</b> в <b>{escape(time_str)}</b>",
+    ]
+    if name:
+        lines.append(f"👤 Имя: {escape(name)}")
+    if phone:
+        lines.append(f"📞 Телефон: <code>{escape(phone)}</code>")
+    lines.append(f"🆔 Клиент ID: <code>{user_id}</code>")
+    lines.append(f"❗ Отменил(а): <b>{who}</b>")
+    await bot.send_message(ADMIN_ID, "\n".join(lines), parse_mode=ParseMode.HTML)
+
 
 
