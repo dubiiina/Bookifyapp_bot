@@ -23,7 +23,7 @@ from keyboards import (
 )
 from keyboards.callback_data import BookingAction, CalDate, SubCheck, TimeSlot
 from states.booking import BookingStates
-from utils.notify import notify_admin_new_booking, post_channel_schedule
+from utils.notify import notify_admin_new_booking
 from utils.reminders import cancel_reminder_job, schedule_booking_reminder
 from utils.subscription import is_user_subscribed
 
